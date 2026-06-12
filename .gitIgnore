@@ -1,0 +1,47 @@
+# =====================
+# Spring Boot (backend)
+# =====================
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+
+# Gradle (if used)
+backend/.gradle/
+backend/build/
+
+# Logs
+backend/logs/
+*.log
+
+# =====================
+# Angular (frontend)
+# =====================
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# =====================
+# IDE Files
+# =====================
+.idea/
+*.iml
+
+.vscode/*
+
+# Keep shared VS Code settings if desired
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# =====================
+# OS Files
+# =====================
+.DS_Store
+Thumbs.db
+
+# =====================
+# Environment Files
+# =====================
+.env
+.env.local

@@ -1,0 +1,80 @@
+<main class="shell">
+  <section class="topbar">
+    <div>
+      <p class="eyebrow">Java + Angular 20</p>
+      <h1>Secure full stack workspace</h1>
+    </div>
+    @if (currentUser(); as user) {
+      <div class="session">
+        <span>{{ user.email }}</span>
+        <strong>{{ user.role }}</strong>
+        <button type="button" (click)="logout()">Logout</button>
+      </div>
+    }
+  </section>
+
+  <section class="status">
+    <span [class.online]="isAuthenticated()"></span>
+    <p>{{ message() }}</p>
+  </section>
+
+  <div class="workspace">
+    <section class="panel auth-panel">
+      <div class="panel-header">
+        <h2>JWT Authentication</h2>
+        <div class="segmented">
+          <button type="button" [class.active]="mode() === 'login'" (click)="mode.set('login')">Login</button>
+          <button type="button" [class.active]="mode() === 'register'" (click)="mode.set('register')">Register</button>
+        </div>
+      </div>
+
+      <form (ngSubmit)="submitAuth()" #authForm="ngForm">
+        <label>
+          Email
+          <input type="email" name="email" [(ngModel)]="credentials.email" required />
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" [(ngModel)]="credentials.password" required minlength="6" />
+        </label>
+        <button type="submit" [disabled]="authForm.invalid || busy()">
+          {{ mode() === 'login' ? 'Login' : 'Create account' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="panel data-panel">
+      <div class="panel-header">
+        <h2>Protected Customers API</h2>
+        <button type="button" class="secondary" (click)="loadCustomers()" [disabled]="!isAuthenticated() || busy()">Refresh</button>
+      </div>
+
+      <form class="customer-form" (ngSubmit)="addCustomer()" #customerForm="ngForm">
+        <label>
+          Name
+          <input name="name" [(ngModel)]="newCustomer.name" required [disabled]="!isAuthenticated()" />
+        </label>
+        <label>
+          Company
+          <input name="company" [(ngModel)]="newCustomer.company" required [disabled]="!isAuthenticated()" />
+        </label>
+        <button type="submit" [disabled]="customerForm.invalid || !isAuthenticated() || busy()">Add</button>
+      </form>
+
+      <div class="table">
+        <div class="table-row table-head">
+          <span>Name</span>
+          <span>Company</span>
+        </div>
+        @for (customer of customers(); track customer.id) {
+          <div class="table-row">
+            <span>{{ customer.name }}</span>
+            <span>{{ customer.company }}</span>
+          </div>
+        } @empty {
+          <div class="empty">No protected data loaded yet.</div>
+        }
+      </div>
+    </section>
+  </div>
+</main>
