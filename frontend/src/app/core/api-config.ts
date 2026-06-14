@@ -11,6 +11,6 @@ export const API_CONFIG = new InjectionToken<ApiConfig>('API_CONFIG', {
   factory: () => ({
     baseUrl: 'http://localhost:8080/api',
     clientHeaderName: 'X-App-Client',
-    clientHeaderValue: 'angular-20-client',
+    clientHeaderValue: 'angular-22-client',
   }),
 });

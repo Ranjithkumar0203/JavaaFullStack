@@ -1,57 +1,76 @@
+import { DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
-import { tap } from 'rxjs';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { Observable, tap } from 'rxjs';
 import { API_CONFIG } from './api-config';
 import { AuthRequest, AuthResponse } from './auth.models';
 
 const TOKEN_KEY = 'secureapp.jwt';
 const USER_KEY = 'secureapp.user';
 
+interface StoredSession {
+  token: string | null;
+  user: AuthResponse | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly config = inject(API_CONFIG);
+  private readonly storage = inject(DOCUMENT).defaultView?.localStorage;
+  private readonly initialSession = this.readSession();
+  private readonly user = signal(this.initialSession.user);
+  private readonly accessToken = signal(this.initialSession.token);
 
-  readonly currentUser = signal<AuthResponse | null>(this.readUser());
+  readonly currentUser = this.user.asReadonly();
+  readonly token = this.accessToken.asReadonly();
+  readonly isAuthenticated = computed(() => this.user() !== null && this.accessToken() !== null);
 
-  login(request: AuthRequest) {
-    return this.http.post<AuthResponse>(`${this.config.baseUrl}/auth/login`, request).pipe(
-      tap((response) => this.setSession(response)),
-    );
+  login(request: AuthRequest): Observable<AuthResponse> {
+    return this.authenticate('login', request);
   }
 
-  register(request: AuthRequest) {
-    return this.http.post<AuthResponse>(`${this.config.baseUrl}/auth/register`, request).pipe(
-      tap((response) => this.setSession(response)),
-    );
-  }
-
-  token(): string | null {
-    return localStorage.getItem(TOKEN_KEY);
+  register(request: AuthRequest): Observable<AuthResponse> {
+    return this.authenticate('register', request);
   }
 
   logout(): void {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
-    this.currentUser.set(null);
+    this.clearStorage();
+    this.accessToken.set(null);
+    this.user.set(null);
+  }
+
+  private authenticate(endpoint: 'login' | 'register', body: AuthRequest): Observable<AuthResponse> {
+    return this.http
+      .post<AuthResponse>(`${this.config.baseUrl}/auth/${endpoint}`, body)
+      .pipe(tap((response) => this.setSession(response)));
   }
 
   private setSession(response: AuthResponse): void {
-    localStorage.setItem(TOKEN_KEY, response.token);
-    localStorage.setItem(USER_KEY, JSON.stringify(response));
-    this.currentUser.set(response);
+    this.storage?.setItem(TOKEN_KEY, response.token);
+    this.storage?.setItem(USER_KEY, JSON.stringify(response));
+    this.accessToken.set(response.token);
+    this.user.set(response);
   }
 
-  private readUser(): AuthResponse | null {
-    const raw = localStorage.getItem(USER_KEY);
-    if (!raw) {
-      return null;
+  private readSession(): StoredSession {
+    const token = this.storage?.getItem(TOKEN_KEY) ?? null;
+    const raw = this.storage?.getItem(USER_KEY);
+    if (!token || !raw) {
+      this.clearStorage();
+      return { token: null, user: null };
     }
+
     try {
-      return JSON.parse(raw) as AuthResponse;
+      return { token, user: JSON.parse(raw) as AuthResponse };
     } catch {
-      localStorage.removeItem(USER_KEY);
-      return null;
+      this.clearStorage();
+      return { token: null, user: null };
     }
+  }
+
+  private clearStorage(): void {
+    this.storage?.removeItem(TOKEN_KEY);
+    this.storage?.removeItem(USER_KEY);
   }
 }

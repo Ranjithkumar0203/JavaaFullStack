@@ -24,6 +24,7 @@ public class CustomerController {
     @GetMapping
     @AuditLogged(value = "customer.list", count = 23)
     public List<CustomerResponse> list() {
+        breakpoint("Inside stupid");
         return customers.findAll().stream()
                 .map(CustomerResponse::from)
                 .toList();
@@ -33,5 +34,9 @@ public class CustomerController {
     @AuditLogged(value = "customer.create",count = 23)
     public CustomerResponse create(@Valid @RequestBody CustomerRequest request) {
         return CustomerResponse.from(customers.save(new Customer(request.name(), request.company())));
+    }
+
+    private static void breakpoint(String stage) {
+        // No-op helper used only as a reliable debugger stop point.
     }
 }

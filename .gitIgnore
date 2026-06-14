@@ -45,3 +45,32 @@ Thumbs.db
 # =====================
 .env
 .env.local
+
+# =====================
+# Java / Build artifacts
+# =====================
+# Compiled Java class files
+**/*.class
+
+# Ignore IDE project files and local settings
+.classpath
+.project
+.settings/
+
+# Module-level build outputs
+**/target/
+**/bin/
+
+/target/
+
+# Compiled classes
+**/*.class
+
+# IDE project files
+.classpath
+.project
+.settings/
+
+# local bin
+bin/
+/frontend/ref/

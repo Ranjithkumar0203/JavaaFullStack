@@ -1,7 +1,7 @@
 <main class="shell">
   <section class="topbar">
     <div>
-      <p class="eyebrow">Java + Angular 20</p>
+      <p class="eyebrow">Java + Angular 22</p>
       <h1>Secure full stack workspace</h1>
     </div>
     @if (currentUser(); as user) {
@@ -15,7 +15,7 @@
 
   <section class="status">
     <span [class.online]="isAuthenticated()"></span>
-    <p>{{ message() }}</p>
+    <p>{{ statusMessage() }}</p>
   </section>
 
   <div class="workspace">
@@ -28,16 +28,16 @@
         </div>
       </div>
 
-      <form (ngSubmit)="submitAuth()" #authForm="ngForm">
+      <form (submit)="$event.preventDefault(); submitAuth()">
         <label>
           Email
-          <input type="email" name="email" [(ngModel)]="credentials.email" required />
+          <input type="email" [formField]="authForm.email" />
         </label>
         <label>
           Password
-          <input type="password" name="password" [(ngModel)]="credentials.password" required minlength="6" />
+          <input type="password" [formField]="authForm.password" />
         </label>
-        <button type="submit" [disabled]="authForm.invalid || busy()">
+        <button type="submit" [disabled]="authForm().invalid() || busy()">
           {{ mode() === 'login' ? 'Login' : 'Create account' }}
         </button>
       </form>
@@ -49,16 +49,16 @@
         <button type="button" class="secondary" (click)="loadCustomers()" [disabled]="!isAuthenticated() || busy()">Refresh</button>
       </div>
 
-      <form class="customer-form" (ngSubmit)="addCustomer()" #customerForm="ngForm">
+      <form class="customer-form" (submit)="$event.preventDefault(); addCustomer()">
         <label>
           Name
-          <input name="name" [(ngModel)]="newCustomer.name" required [disabled]="!isAuthenticated()" />
+          <input [formField]="customerForm.name" />
         </label>
         <label>
           Company
-          <input name="company" [(ngModel)]="newCustomer.company" required [disabled]="!isAuthenticated()" />
+          <input [formField]="customerForm.company" />
         </label>
-        <button type="submit" [disabled]="customerForm.invalid || !isAuthenticated() || busy()">Add</button>
+        <button type="submit" [disabled]="customerForm().invalid() || !isAuthenticated() || busy()">Add</button>
       </form>
 
       <div class="table">

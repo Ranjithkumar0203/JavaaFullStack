@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 import { API_CONFIG } from './api-config';
 import { Customer, CustomerRequest } from './auth.models';
 
@@ -8,11 +9,14 @@ export class CustomerService {
   private readonly http = inject(HttpClient);
   private readonly config = inject(API_CONFIG);
 
-  list() {
+  getCustomers(): Observable<Customer[]> {
+   
     return this.http.get<Customer[]>(`${this.config.baseUrl}/customers`);
   }
 
-  create(request: CustomerRequest) {
+  create(request: CustomerRequest): Observable<Customer> {
     return this.http.post<Customer>(`${this.config.baseUrl}/customers`, request);
   }
+
+  
 }

@@ -4,6 +4,7 @@ import com.example.secureapp.auth.AuthDtos.AuthResponse;
 import com.example.secureapp.auth.AuthDtos.LoginRequest;
 import com.example.secureapp.auth.AuthDtos.RegisterRequest;
 import com.example.secureapp.security.JwtService;
+import java.util.Locale;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -28,7 +29,8 @@ public class AuthService {
     public AuthResponse register(RegisterRequest request) {
         // BREAKPOINT: Registration business logic starts here.
         breakpoint("auth-service-register-start");
-        if (users.existsByEmail(request.email())) {
+        String email = normalizeEmail(request.email());
+        if (users.existsByEmail(email)) {
             // BREAKPOINT: Duplicate email exits registration with HTTP 409.
             breakpoint("auth-service-duplicate-email");
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
@@ -36,7 +38,7 @@ public class AuthService {
         // BREAKPOINT: New user is encoded and saved here.
         breakpoint("auth-service-save-user");
         AppUser user = users.save(new AppUser(
-                request.email().toLowerCase(),
+                email,
                 passwordEncoder.encode(request.password()),
                 Role.USER
         ));
@@ -47,12 +49,16 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
-        AppUser user = users.findByEmail(request.email().toLowerCase())
+        AppUser user = users.findByEmail(normalizeEmail(request.email()))
                 .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new BadCredentialsException("Invalid credentials");
         }
         return tokenFor(user);
+    }
+
+    private static String normalizeEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
     }
 
     private AuthResponse tokenFor(AppUser user) {
